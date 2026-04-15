@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+
+<html>
+<head>
+    <title>Prediction Result</title>
+
+```
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+<!-- Bootstrap for better UI -->
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+```
+
+</head>
+
+<body style="background:#f4f6f9;">
+
+<div class="container mt-5">
+
+```
+<div class="card shadow-lg p-4">
+
+    <h2 class="text-center mb-4">🔍 Fraud Detection Result</h2>
+
+    <!-- Fraud Alert Section -->
+    {% if status == "FRAUD" %}
+    <div class="alert alert-danger text-center">
+        🚨 <strong>Fraud Transaction Detected!</strong>
+    </div>
+
+    {% elif status == "SUSPICIOUS" %}
+    <div class="alert alert-warning text-center">
+        ⚠ <strong>Suspicious Transaction</strong>
+    </div>
+
+    {% else %}
+    <div class="alert alert-success text-center">
+        ✅ <strong>Transaction Safe</strong>
+    </div>
+    {% endif %}
+
+    <!-- Result Box -->
+    <div class="card p-3 mb-3">
+
+        <h4>📊 Prediction Summary</h4>
+
+        <p><strong>Status:</strong> {{ status }}</p>
+
+        <p><strong>Fraud Probability:</strong> {{ probability }}%</p>
+
+        <p><strong>Risk Level:</strong> 
+        
+        {% if risk == "HIGH" %}
+            <span class="badge bg-danger">HIGH</span>
+        {% elif risk == "MEDIUM" %}
+            <span class="badge bg-warning text-dark">MEDIUM</span>
+        {% else %}
+            <span class="badge bg-success">LOW</span>
+        {% endif %}
+
+        </p>
+
+    </div>
+
+    <!-- Transaction Details -->
+    <div class="card p-3">
+
+        <h4>📄 Transaction Details</h4>
+
+        <p><strong>Amount:</strong> ₹ {{ amount }}</p>
+
+        <p><strong>Location Code:</strong> {{ location }}</p>
+
+        <p><strong>Transaction Frequency:</strong> {{ frequency }}</p>
+
+    </div>
+
+    <!-- Buttons -->
+    <div class="text-center mt-4">
+
+        <a href="{{ url_for('dashboard') }}" class="btn btn-primary">
+            ⬅ Back to Dashboard
+        </a>
+
+        <a href="{{ url_for('logout') }}" class="btn btn-danger">
+            Logout
+        </a>
+
+    </div>
+
+</div>
+```
+
+</div>
+
+</body>
+</html>
