@@ -2,3 +2,7 @@ venv/
 __pycache__/
 *.pkl
 *.csv
+mlruns/
+mlflow.db
+tmp_out.txt
+tmp_err.txt
