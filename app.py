@@ -1,11 +1,43 @@
-from flask import Flask, render_template, request, redirect, url_for, session, send_file
+from flask import Flask, render_template, request, redirect, url_for, session, send_file, jsonify
 import pandas as pd
 import os
+import sqlite3
 import joblib
 from datetime import datetime
 
 app = Flask(__name__)
 app.secret_key = "fraud_secret"
+
+# ── SQLite prediction log ──────────────────────────────────────────────────────
+DB_PATH = "predictions.db"
+
+def _init_db():
+    con = sqlite3.connect(DB_PATH)
+    con.execute("""
+        CREATE TABLE IF NOT EXISTS predictions (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            ts           TEXT    NOT NULL,
+            amount       REAL    NOT NULL,
+            location     INTEGER NOT NULL,
+            txn_frequency INTEGER NOT NULL,
+            predicted_label INTEGER NOT NULL,
+            probability  REAL    NOT NULL
+        )
+    """)
+    con.commit()
+    con.close()
+
+_init_db()
+
+def _log_prediction(amount, location, txn_frequency, label, probability):
+    con = sqlite3.connect(DB_PATH)
+    con.execute(
+        "INSERT INTO predictions (ts, amount, location, txn_frequency, predicted_label, probability) "
+        "VALUES (?, ?, ?, ?, ?, ?)",
+        (datetime.utcnow().isoformat(), amount, location, txn_frequency, label, probability)
+    )
+    con.commit()
+    con.close()
 
 # Load your trained model
 try:
@@ -138,6 +170,11 @@ def predict():
         else:
             new_txn.to_csv("transactions.csv", index=False)
 
+        # Log to SQLite prediction store
+        _log_prediction(amount, location, txn_frequency,
+                        1 if status == "FRAUD" else 0,
+                        round(probability, 4))
+
         return render_template(
             "result.html",
             status=status,
@@ -194,6 +231,40 @@ def download_report():
     if os.path.exists("transactions.csv"):
         return send_file("transactions.csv", as_attachment=True)
     return "No report available"
+
+# ---------------- HEALTH ----------------
+@app.route("/health")
+def health():
+    """Return prediction count and latest PSI values from the drift monitor."""
+    con = sqlite3.connect(DB_PATH)
+    row = con.execute("SELECT COUNT(*) FROM predictions").fetchone()
+    n_predictions = row[0] if row else 0
+
+    # Try to read latest PSI from drift log
+    psi_amount = psi_txn = drift_flagged = None
+    if os.path.exists("drift_log.db"):
+        try:
+            dcon = sqlite3.connect("drift_log.db")
+            drow = dcon.execute(
+                "SELECT psi_amount, psi_txn_frequency, drift_flagged "
+                "FROM drift_log ORDER BY id DESC LIMIT 1"
+            ).fetchone()
+            dcon.close()
+            if drow:
+                psi_amount, psi_txn, drift_flagged = drow
+        except Exception:
+            pass
+    con.close()
+
+    return jsonify({
+        "status": "ok",
+        "predictions_logged": n_predictions,
+        "latest_psi": {
+            "amount":        round(psi_amount, 4) if psi_amount is not None else None,
+            "txn_frequency": round(psi_txn,    4) if psi_txn    is not None else None,
+        },
+        "drift_flagged": bool(drift_flagged) if drift_flagged is not None else None,
+    })
 
 # ---------------- LOGOUT ----------------
 @app.route("/logout")

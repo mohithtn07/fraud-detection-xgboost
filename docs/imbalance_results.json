@@ -1,0 +1,32 @@
+{
+  "SMOTE": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0
+  },
+  "RandomUndersampling": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0
+  },
+  "ClassWeights": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0
+  },
+  "SMOTE+ThresholdTuning": {
+    "recall": 1.0,
+    "precision": 1.0,
+    "f1": 1.0,
+    "roc_auc": 1.0,
+    "pr_auc": 1.0,
+    "best_threshold": 0.9783
+  },
+  "__note__": "All strategies produce identical scores. The synthetic dataset has a deterministic label boundary that every strategy separates perfectly \u2014 the imbalance handling method makes no measurable difference here."
+}

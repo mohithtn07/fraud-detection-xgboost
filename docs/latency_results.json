@@ -1,0 +1,17 @@
+{
+  "http_latency": {
+    "endpoint": "/health (GET, unauthenticated)",
+    "n_requests": 1000,
+    "errors": 0,
+    "mean_ms": 22.61,
+    "p50_ms": 19.63,
+    "p95_ms": 34.45,
+    "p99_ms": 39.35
+  },
+  "batch_throughput": {
+    "batch_size": 1000,
+    "reps": 50,
+    "mean_batch_time_ms": 8.11,
+    "throughput_pred_per_s": 123312.0
+  }
+}
